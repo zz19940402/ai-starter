@@ -190,6 +190,19 @@ from openai import OpenAI
 # 1. 页面配置
 st.set_page_config(page_title="企业全能 AI 业务助手", page_icon="🤖", layout="wide")
 
+# 在 app.py 的 st.set_page_config(...) 之后加上这几行即可实现登录拦截：
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    pwd = st.text_input("请输入访问密码以解锁 AI 助手：", type="password")
+    if pwd == os.getenv("APP_PASSWORD", "123456"):
+        st.session_state.authenticated = True
+        st.rerun()
+    elif pwd:
+        st.error("密码错误")
+    st.stop()  # 密码未通过前，阻断后续页面渲染和 API 调用
+
 # 2. 初始化核心单例资源
 @st.cache_resource
 def init_resources():
